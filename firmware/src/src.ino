@@ -437,7 +437,26 @@ volatile uint16_t hydraulicLoad = 0;                   // Hydraulic load depende
 volatile uint64_t dacDebug = 0; // DAC debug variable TODO
 
 volatile int16_t masterVolume = 100; // Master volume percentage
-volatile uint8_t dacOffset = 0;      // 128, but needs to be ramped up slowly to prevent popping noise, if switched on
+volatile uint8_t dacOffset = 0;
+#ifdef PB600_CONFIG
+// PB600: Signal-Ton (Rückfahrpieper) als Rückmeldung, z.B. WLAN an/aus
+volatile bool pbBeep = false;
+// PB600: weiches Begrenzen statt hartem Abschneiden, damit "Gesamt" über 100 % lauter wird ohne zu kratzen
+int8_t pbSoft[1024];
+struct PbSoftInit
+{
+  PbSoftInit()
+  {
+    for (int i = 0; i < 1024; i++)
+    {
+      float x = i - 512, ax = fabsf(x), y;
+      y = ax <= 88 ? ax : 88 + 39 * tanhf((ax - 88) / 39);
+      pbSoft[i] = (int8_t)lroundf(x < 0 ? -y : y);
+    }
+  }
+} pbSoftInit;
+#define PB_DAC(mix) ((uint8_t)constrain(pbSoft[constrain((int32_t)(mix), -512, 511) + 512] + dacOffset, 0, 255))
+#endif      // 128, but needs to be ramped up slowly to prevent popping noise, if switched on
 
 // Throttle
 int16_t currentThrottle = 0;          // 0 - 500 (Throttle trigger input)
@@ -987,7 +1006,11 @@ void IRAM_ATTR variablePlaybackTimer()
   // dacWrite(DAC1, constrain(a + 128, 0, 255));
 
   // Direct DAC access is faster according to: https://forum.arduino.cc/t/esp32-dacwrite-ersetzen/653954/5
+#ifdef PB600_CONFIG
+  uint8_t value = PB_DAC(((a * 8 / 10) + (b / 2) + (c / 5) + (d / 5) + (e / 5) + f + g) * masterVolume / 100);
+#else
   uint8_t value = constrain(((a * 8 / 10) + (b / 2) + (c / 5) + (d / 5) + (e / 5) + f + g) * masterVolume / 100 + dacOffset, 0, 255);
+#endif
   SET_PERI_REG_BITS(RTC_IO_PAD_DAC1_REG, RTC_IO_PDAC1_DAC, value, RTC_IO_PDAC1_DAC_S);
 
   // portEXIT_CRITICAL_ISR(&variableTimerMux);
@@ -1114,7 +1137,11 @@ void IRAM_ATTR fixedPlaybackTimer()
 
   // Reversing beep sound "b1" ----
 #ifdef PB600_CONTROLS
+#ifdef PB600_CONFIG
+  if ((engineRunning && pulseWidth[THROTTLE] < pulseMinNeutral[THROTTLE]) || pbBeep) // PB600: beep only while the stick is pulled back, or as signal tone
+#else
   if (engineRunning && pulseWidth[THROTTLE] < pulseMinNeutral[THROTTLE]) // PB600: beep only while the stick is pulled back
+#endif
 #else
   if (engineRunning && escInReverse)
 #endif
@@ -1481,7 +1508,11 @@ void IRAM_ATTR fixedPlaybackTimer()
   //  dacWrite(DAC2, 0);
 
   // Direct DAC access is faster according to: https://forum.arduino.cc/t/esp32-dacwrite-ersetzen/653954/5
+#ifdef PB600_CONFIG
+  uint8_t value = PB_DAC(((a * 8 / 10) + (b * 2 / 10) + c + d) * masterVolume / 100);
+#else
   uint8_t value = constrain(((a * 8 / 10) + (b * 2 / 10) + c + d) * masterVolume / 100 + dacOffset, 0, 255);
+#endif
   SET_PERI_REG_BITS(RTC_IO_PAD_DAC2_REG, RTC_IO_PDAC2_DAC, value, RTC_IO_PDAC2_DAC_S);
 
   // portEXIT_CRITICAL_ISR(&fixedTimerMux);

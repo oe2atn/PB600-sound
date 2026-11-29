@@ -10,18 +10,32 @@
 //   D            -> PB:CFG {json}          Werkseinstellungen anwenden (erst mit W gespeichert)
 //   C F / C R    -> PB:CFG {json}          aktuellen Gas-Ausschlag als Endpunkt vorwärts / rückwärts übernehmen
 //   L1 / L0      -> PB:LIVE {json} alle 100 ms an / aus
+//   A1 / A0      -> PB:WIFI 1 / 0          WLAN-Einstellseite an / aus
+//
+// WLAN-Einstellseite (ab 1.8): 5x hupen innerhalb von 6 s (LB + rechter Stick hoch) schaltet das WLAN
+// "PB600-Sound" (Passwort "pb600sound") ein bzw. wieder aus. Seite: http://192.168.4.1 (öffnet sich am Handy
+// meist von selbst). Nach 10 Minuten ohne Zugriff und nach jedem Neustart ist das WLAN aus.
+// Rückmeldung über den Rückfahrpieper: ein langer Ton = WLAN an, zwei kurze = WLAN aus.
 //
 #pragma once
 #ifdef PB600_CONFIG
 #include <Preferences.h>
 #include <esp_system.h>
+#include <WebServer.h>
+#include <DNSServer.h>
+#include "pb600Page.h"
 
-#define PB600_FW_VERSION "1.7"
+#define PB600_FW_VERSION "1.8"
+#define PB_AP_SSID "PB600-Sound"
+#define PB_AP_PASS "pb600sound"
+#define PB_AP_TIMEOUT (10UL * 60UL * 1000UL) // WLAN aus nach 10 min ohne Zugriff
+#define PB_GESTURE_N 5                        // so oft hupen ...
+#define PB_GESTURE_MS 6000                    // ... innerhalb dieser Zeit
 
 enum { K_MASTER, K_IDLE, K_FULL, K_START, K_STOP, K_HORN, K_BEEP, K_RPM, K_RISE, K_FALL, K_FWD, K_REV, K_COUNT };
 static const char *const PB_KEY[K_COUNT] = {"master", "idle", "full", "start", "stop", "horn", "beep", "rpm", "rise", "fall", "fwd", "rev"};
 static const int16_t PB_MIN[K_COUNT] = {0, 0, 0, 0, 0, 0, 0, 100, 1, 1, 1600, 1000};
-static const int16_t PB_MAX[K_COUNT] = {150, 200, 250, 200, 200, 250, 250, 200, 10, 20, 2000, 1400};
+static const int16_t PB_MAX[K_COUNT] = {300, 200, 250, 200, 200, 250, 250, 200, 10, 20, 2000, 1400};
 static int16_t pbDef[K_COUNT];
 static int16_t pbCfg[K_COUNT];
 static Preferences pbPrefs;
@@ -48,12 +62,24 @@ static void pbApply()
   pulseMin[3] = pbCfg[K_REV];
 }
 
-static void pbPrintCfg()
+// Antworten gehen an USB (Serial) oder in einen Text für die WLAN-Seite
+class PbText : public Print
 {
-  Serial.printf("PB:CFG {\"fw\":\"%s\"", PB600_FW_VERSION);
+public:
+  String s;
+  size_t write(uint8_t c) override
+  {
+    s += (char)c;
+    return 1;
+  }
+};
+
+static void pbPrintCfg(Print &out)
+{
+  out.printf("PB:CFG {\"fw\":\"%s\"", PB600_FW_VERSION);
   for (uint8_t k = 0; k < K_COUNT; k++)
-    Serial.printf(",\"%s\":[%d,%d,%d,%d]", PB_KEY[k], pbCfg[k], PB_MIN[k], PB_MAX[k], pbDef[k]);
-  Serial.print("}\n");
+    out.printf(",\"%s\":[%d,%d,%d,%d]", PB_KEY[k], pbCfg[k], PB_MIN[k], PB_MAX[k], pbDef[k]);
+  out.print("}\n");
 }
 
 // Gespeichert wird ein einziger Block (Version + alle Werte): ein Schreibvorgang statt 13.
@@ -135,14 +161,159 @@ static void pb600ConfigBegin()
   Serial.printf("PB:READY %s %d\n", PB600_FW_VERSION, (int)esp_reset_reason());
 }
 
-static void pbCommand(char *c)
+static void pbCommand(char *c, Print &out);
+
+// ---------- Signal-Ton über den Rückfahrpieper ----------
+static uint16_t pbBeepPlan[6];   // abwechselnd Ton / Pause in ms
+static uint8_t pbBeepIdx = 0, pbBeepLen = 0;
+static unsigned long pbBeepT0 = 0;
+static void pbSignal(uint8_t n, uint16_t on, uint16_t pause)
+{
+  pbBeepLen = 0;
+  for (uint8_t i = 0; i < n && pbBeepLen < 5; i++)
+  {
+    pbBeepPlan[pbBeepLen++] = on;
+    if (i < n - 1)
+      pbBeepPlan[pbBeepLen++] = pause;
+  }
+  pbBeepIdx = 0;
+  pbBeepT0 = millis();
+  pbBeep = true;
+}
+static void pbSignalLoop()
+{
+  if (pbBeepIdx >= pbBeepLen)
+    return;
+  if (millis() - pbBeepT0 >= pbBeepPlan[pbBeepIdx])
+  {
+    pbBeepIdx++;
+    pbBeepT0 = millis();
+    pbBeep = (pbBeepIdx < pbBeepLen) && !(pbBeepIdx & 1);
+  }
+}
+
+// ---------- WLAN-Einstellseite ----------
+static WebServer pbWeb(80);
+static DNSServer pbDns;
+static bool pbWifiOn = false, pbWifiOffReq = false;
+static unsigned long pbWifiLast = 0;
+
+static void pbWebRoot()
+{
+  pbWifiLast = millis();
+  pbWeb.sendHeader("Cache-Control", "no-store");
+  pbWeb.send_P(200, "text/html; charset=utf-8", PB_PAGE);
+}
+
+static void pbWebCmd()
+{
+  pbWifiLast = millis();
+  String q = pbWeb.arg("q");
+  pbWeb.sendHeader("Cache-Control", "no-store");
+  if (q == "live")
+  {
+    char b[96];
+    snprintf(b, sizeof(b), "{\"thr\":%d,\"fn\":%d,\"t\":%d,\"rpm\":%d,\"run\":%d}",
+             pulseWidthRaw3[3], pulseWidthRaw3[4], currentThrottle, currentRpm, engineRunning ? 1 : 0);
+    pbWeb.send(200, "application/json", b);
+    return;
+  }
+  if (q == "off")
+  {
+    pbWeb.send(200, "text/plain", "PB:WIFI 0\n");
+    pbWifiOffReq = true; // erst nach der Antwort abschalten
+    return;
+  }
+  char c[48];
+  q.toCharArray(c, sizeof(c));
+  PbText out;
+  pbCommand(c, out);
+  pbWeb.send(200, "text/plain; charset=utf-8", out.s);
+}
+
+static void pbWebOther()
+{ // Captive Portal: alles auf die Einstellseite umleiten
+  pbWifiLast = millis();
+  pbWeb.sendHeader("Location", "http://192.168.4.1/", true);
+  pbWeb.send(302, "text/plain", "");
+}
+
+static void pbWifi(bool on)
+{
+  if (on == pbWifiOn)
+  {
+    Serial.printf("PB:WIFI %d\n", pbWifiOn);
+    return;
+  }
+  if (on)
+  {
+    WiFi.mode(WIFI_AP);
+    WiFi.softAPConfig(IPAddress(192, 168, 4, 1), IPAddress(192, 168, 4, 1), IPAddress(255, 255, 255, 0));
+    WiFi.softAP(PB_AP_SSID, PB_AP_PASS, 6, 0, 2);
+    WiFi.setTxPower(WIFI_POWER_11dBm);
+    pbDns.setErrorReplyCode(DNSReplyCode::NoError);
+    pbDns.start(53, "*", IPAddress(192, 168, 4, 1));
+    static bool routes = false;
+    if (!routes)
+    {
+      pbWeb.on("/", pbWebRoot);
+      pbWeb.on("/c", pbWebCmd);
+      pbWeb.onNotFound(pbWebOther);
+      routes = true;
+    }
+    pbWeb.begin();
+    pbWifiOn = true;
+    pbWifiLast = millis();
+    pbSignal(1, 1200, 0); // ein langer Ton = WLAN an
+  }
+  else
+  {
+    pbWeb.stop();
+    pbDns.stop();
+    WiFi.softAPdisconnect(true);
+    WiFi.mode(WIFI_OFF);
+    pbWifiOn = false;
+    pbSignal(2, 250, 200); // zwei kurze Töne = WLAN aus
+  }
+  Serial.printf("PB:WIFI %d\n", pbWifiOn);
+}
+
+// 5x hupen (FN-Kanal hoch) innerhalb von PB_GESTURE_MS schaltet das WLAN um
+static void pbGestureLoop()
+{
+  static unsigned long t[PB_GESTURE_N];
+  static uint8_t n = 0;
+  static bool high = false;
+  int16_t fn = pulseWidthRaw3[4];
+  if (fn < 800 || fn > 2200)
+    return; // kein gültiges Signal
+  if (!high && fn > 1900)
+  {
+    high = true;
+    for (uint8_t i = PB_GESTURE_N - 1; i > 0; i--)
+      t[i] = t[i - 1];
+    t[0] = millis();
+    if (n < PB_GESTURE_N)
+      n++;
+    if (n >= PB_GESTURE_N && t[0] - t[PB_GESTURE_N - 1] <= PB_GESTURE_MS)
+    {
+      n = 0;
+      pbWifi(!pbWifiOn);
+    }
+  }
+  else if (high && fn < 1700)
+    high = false;
+}
+
+
+static void pbCommand(char *c, Print &out)
 {
   while (*c == ' ')
     c++;
   switch (c[0])
   {
   case '?':
-    pbPrintCfg();
+    pbPrintCfg(out);
     break;
   case 'S':
   {
@@ -154,15 +325,15 @@ static void pbCommand(char *c)
         {
           pbCfg[k] = constrain(val, PB_MIN[k], PB_MAX[k]);
           pbApply();
-          Serial.printf("PB:OK %s %d\n", PB_KEY[k], pbCfg[k]);
+          out.printf("PB:OK %s %d\n", PB_KEY[k], pbCfg[k]);
           return;
         }
-    Serial.print("PB:ERR set\n");
+    out.print("PB:ERR set\n");
     break;
   }
   case 'W':
-    Serial.print("PB:SAVING\n");
-    Serial.flush();
+    out.print("PB:SAVING\n");
+    out.flush();
     if (!pbPrefsOk)
     {
       pbAudio(false);
@@ -170,19 +341,19 @@ static void pbCommand(char *c)
       pbAudio(true);
     }
     if (pbPrefsOk && pbSave())
-      Serial.print("PB:SAVED\n");
+      out.print("PB:SAVED\n");
     else
-      Serial.printf("PB:ERR save %d\n", pbPrefsOk ? 2 : 1);
+      out.printf("PB:ERR save %d\n", pbPrefsOk ? 2 : 1);
     break;
   case 'R':
     pbLoad();
-    pbPrintCfg();
+    pbPrintCfg(out);
     break;
   case 'D':
     for (uint8_t k = 0; k < K_COUNT; k++)
       pbCfg[k] = pbDef[k];
     pbApply();
-    pbPrintCfg();
+    pbPrintCfg(out);
     break;
   case 'C':
   {
@@ -195,19 +366,22 @@ static void pbCommand(char *c)
       pbCfg[K_REV] = p;
     else
     {
-      Serial.printf("PB:ERR cal %d\n", p);
+      out.printf("PB:ERR cal %d\n", p);
       break;
     }
     pbApply();
-    pbPrintCfg();
+    pbPrintCfg(out);
     break;
   }
   case 'L':
     pbLive = (c[1] == '1');
-    Serial.printf("PB:LIVEMODE %d\n", pbLive);
+    out.printf("PB:LIVEMODE %d\n", pbLive);
+    break;
+  case 'A':
+    pbWifi(c[1] == '1');
     break;
   default:
-    Serial.print("PB:ERR cmd\n");
+    out.print("PB:ERR cmd\n");
   }
 }
 
@@ -226,7 +400,7 @@ void pb600ConfigLoop()
       if (pbLen)
       {
         pbLine[pbLen] = 0;
-        pbCommand(pbLine);
+        pbCommand(pbLine, Serial);
         pbLen = 0;
       }
     }
@@ -234,6 +408,18 @@ void pb600ConfigLoop()
       pbLine[pbLen++] = ch;
     else
       pbLen = 0; // Müll verwerfen
+  }
+  pbGestureLoop();
+  pbSignalLoop();
+  if (pbWifiOn)
+  {
+    pbDns.processNextRequest();
+    pbWeb.handleClient();
+    if (pbWifiOffReq || millis() - pbWifiLast > PB_AP_TIMEOUT)
+    {
+      pbWifiOffReq = false;
+      pbWifi(false);
+    }
   }
   static unsigned long lastLive;
   if (pbLive && millis() - lastLive > 100)

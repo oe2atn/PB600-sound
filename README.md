@@ -25,6 +25,7 @@ Everything is free for anyone who wants to build the board themselves: PCB data 
 - 2 PWM inputs: sound throttle (CH7) and horn / engine on-off (CH13)
 - engine revs with the throttle and drops back quickly; reversing beep only while reversing
 - setup page in Chrome / Edge: volumes, max rpm, rev up / rev down, throttle end points, firmware update
+- **no cable needed once built in:** sound the horn 5 times and set everything on your phone over the module's own Wi-Fi (switches itself off)
 - screwed 3D-printed enclosure with two-colour lettering
 
 ## Repository
@@ -34,7 +35,7 @@ Everything is free for anyone who wants to build the board themselves: PCB data 
 | [`docs/`](docs) | step-by-step guide (EN / DE), controller cheat sheets, pictures |
 | [`hardware/`](hardware) | KiCad project, Gerber, BOM and CPL for JLCPCB, schematic, data sheet |
 | [`enclosure/`](enclosure) | STL, 3MF and OpenSCAD source of the enclosure |
-| [`firmware/`](firmware) | PlatformIO source and ready-made binaries (version 1.7) |
+| [`firmware/`](firmware) | PlatformIO source and ready-made binaries (version 1.8) |
 | [`web-setup/`](web-setup) | setup page (Web Serial, German / English) |
 
 ## Quick start

@@ -116,9 +116,9 @@ For later updates choose "Update"; your settings are kept.
 
 ```bash
 # new ESP32, erase and write everything
-esptool.py --chip esp32 --baud 460800 write_flash 0x0 firmware/bin/PB600-Sound-1.7-full.bin
+esptool.py --chip esp32 --baud 460800 write_flash 0x0 firmware/bin/PB600-Sound-1.8-full.bin
 # update, settings are kept
-esptool.py --chip esp32 --baud 460800 write_flash 0x10000 firmware/bin/PB600-Sound-1.7-app.bin
+esptool.py --chip esp32 --baud 460800 write_flash 0x10000 firmware/bin/PB600-Sound-1.8-app.bin
 ```
 
 ## 5. Wiring
@@ -181,7 +181,7 @@ Important:
 
 <p align="center"><img src="img/setup/connect-en.png" alt="Setup page before connecting" width="70%"></p>
 
-Once connected, the top shows "connected · Firmware 1.7" and below "Connected. Now plug in the LiPo.":
+Once connected, the top shows "connected" with the firmware version and below "Connected. Now plug in the LiPo.":
 
 <p align="center"><img src="img/setup/connected-en.png" alt="Connected" width="80%"></p>
 
@@ -205,6 +205,21 @@ Then:
 
 If something does not work: open "Diagnostic log" below the Connect button. It shows everything the module sends.
 
+### Settings over Wi-Fi, without a cable (firmware 1.8 and later)
+
+Once the module is built in, everything can also be set without a USB cable over the module's own Wi-Fi, e.g. with your phone outdoors while test driving:
+
+1. Switch the model on, press **Menu** on the controller.
+2. **Sound the horn 5 times quickly** (hold LB, push the right stick up 5 times within 6 seconds). A **long beep** confirms: Wi-Fi is on.
+3. On your phone join the Wi-Fi **`PB600-Sound`**, password **`pb600sound`**.
+4. The settings page usually opens by itself. Otherwise open **http://192.168.4.1** in the browser. If the phone asks whether to stay connected without internet: yes.
+5. Set volumes, engine and throttle end points as above, then **"Save to module"**.
+6. Tap **"Switch Wi-Fi off"** or sound the horn 5 times again. **Two short beeps** confirm: Wi-Fi is off.
+
+<p align="center"><img src="img/setup/wifi-en.png" alt="Wi-Fi settings page on a phone" width="45%"></p>
+
+The Wi-Fi never runs permanently: it switches itself off after **10 minutes without access** and is off after every power-up.
+
 ## 8. Operation
 
 To print: [`img/PB600-Sound-Controller-EN.png`](img/PB600-Sound-Controller-EN.png)
@@ -216,6 +231,7 @@ To print: [`img/PB600-Sound-Controller-EN.png`](img/PB600-Sound-Controller-EN.pn
 | LT | reverse, engine revs up, **reversing beep** while LT is held |
 | LB + right stick up | horn |
 | LB + right stick down, hold 1 s | engine on / off (only when standing still) |
+| LB + right stick up, **5 times quickly** | Wi-Fi settings page on / off (long beep = on, two short = off) |
 
 When RT or LT is released, the rpm drops back to idle quickly and the beep stops at once.
 
@@ -230,6 +246,8 @@ When RT or LT is released, the rpm drops back to idle quickly and the beep stops
 | No sound, bars do not move | press Menu on the controller; channel 7 on J3? Signal lead the right way round (S = signal)? |
 | No sound, bars move | start the engine with LB + stick down (1 s) or throttle; check master volume; speaker on J6? |
 | Reverse louder than forward | calibrate the throttle end points (step 7). |
+| Too quiet outdoors | master up to 300 % (soft limited from firmware 1.8). A larger, efficient speaker in a small closed box helps most. |
+| Wi-Fi does not switch on | Menu pressed? The horn must come 5 times within 6 s; release the stick fully between pushes. |
 | Ticking in time with the ESP LED | only with very old firmware; install the current firmware. |
 | Cable or plug gets hot / smokes | **unplug at once.** Check the polarity at J5 (see above). |
 

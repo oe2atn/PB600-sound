@@ -4,21 +4,23 @@ Firmware for the PB600 Sound Carrier: an adapted copy of
 [Rc_Engine_Sound_ESP32](https://github.com/TheDIYGuy999/Rc_Engine_Sound_ESP32) by TheDIYGuy999
 (version 9.15.0-b8, October 2026) for the 4x3D Xbox receiver in PWM mode.
 
-Current version: **1.7** (shown on the setup page and in the serial log as `PB:READY 1.7`).
+Current version: **1.8** (shown on the setup page and in the serial log as `PB:READY 1.8`).
+
+New in 1.8: Wi-Fi settings page switched on by sounding the horn 5 times, master volume up to 300 % with soft limiting.
 
 ## Ready-made binaries
 
 | File | Address | Use |
 |---|---|---|
-| `bin/PB600-Sound-1.7-full.bin` | `0x0` | new or empty ESP32; erases all settings |
-| `bin/PB600-Sound-1.7-app.bin` | `0x10000` | update; settings are kept |
+| `bin/PB600-Sound-1.8-full.bin` | `0x0` | new or empty ESP32; erases all settings |
+| `bin/PB600-Sound-1.8-app.bin` | `0x10000` | update; settings are kept |
 
 Easiest: the [setup page](https://oe2atn.github.io/PB600-sound/web-setup/?lang=en) installs them with one click.
 With esptool:
 
 ```bash
-esptool.py --chip esp32 --baud 460800 write_flash 0x0 bin/PB600-Sound-1.7-full.bin
-esptool.py --chip esp32 --baud 460800 write_flash 0x10000 bin/PB600-Sound-1.7-app.bin
+esptool.py --chip esp32 --baud 460800 write_flash 0x0 bin/PB600-Sound-1.8-full.bin
+esptool.py --chip esp32 --baud 460800 write_flash 0x10000 bin/PB600-Sound-1.8-app.bin
 ```
 
 ## Building
@@ -55,6 +57,16 @@ Changes in `src/src.ino`:
 - **Headlight moved to GPIO22**, because GPIO3 is the USB receive line.
 - **Upstream serial command interface off** (it swallowed the setup page commands); `pb600ConfigLoop()` runs instead.
 - **Master volume** comes from the stored settings instead of the volume steps.
+- **Soft limiting** of the DAC output (`pbSoft` table) instead of hard clipping, so master volumes above 100 % get louder without harsh distortion.
+- **Signal tone:** the reversing beep can be played on demand (`pbBeep`) as feedback, e.g. for Wi-Fi on/off.
+
+## Wi-Fi settings page (1.8)
+
+- **On / off:** FN channel above 1900 µs 5 times within 6 s (LB + right stick up 5 times). Feedback: one long beep = on, two short beeps = off.
+- Access point `PB600-Sound`, password `pb600sound`, channel 6, 11 dBm, page at `http://192.168.4.1` with captive portal (DNS answers every name with 192.168.4.1).
+- Switches off by itself after 10 minutes without a request, via the button on the page, by 5 horn pushes, and on every reboot.
+- The page (`src/src/pb600Page.h`) uses `GET /c?q=<command>` with the same commands as USB, plus `live` (JSON) and `off`.
+- SSID, password, timeout and gesture are defined at the top of `src/src/pb600Config.h`.
 
 ## USB settings protocol (`pb600Config.h`)
 
@@ -69,10 +81,11 @@ Line based, 115200 baud, used by the setup page via Web Serial. Answers start wi
 | `D` | `PB:CFG …` | load defaults (not stored) |
 | `C F` / `C R` | `PB:OK …` | take the current throttle pulse as forward / reverse end point |
 | `L1` / `L0` | `PB:LIVE {…}` every 100 ms | live values on / off |
+| `A1` / `A0` | `PB:WIFI 1` / `PB:WIFI 0` | Wi-Fi settings page on / off |
 
 On start the module sends `PB:READY <version> <reset reason>`.
 
-Keys: `master`, `idle`, `full`, `start`, `stop`, `horn`, `beep` (volumes in %), `rpm` (max rpm %),
+Keys: `master` (0 to 300), `idle`, `full`, `start`, `stop`, `horn`, `beep` (volumes in %), `rpm` (max rpm %),
 `rise`, `fall` (acc, dec), `fwd`, `rev` (throttle end points in µs).
 Stored as one blob in NVS namespace `pb600`, key `cfg`.
 

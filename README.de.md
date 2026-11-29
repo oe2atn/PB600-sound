@@ -25,6 +25,7 @@ Alles ist kostenlos für alle, die die Platine selbst bauen wollen: Platinendate
 - 2 PWM-Eingänge: Sound-Gas (CH7) und Hupe / Motor an-aus (CH13)
 - Motor dreht mit dem Gas hoch und fällt schnell ab; Rückfahrpieper nur beim Rückwärtsfahren
 - Setup-Seite in Chrome / Edge: Lautstärken, Drehzahl, Hochdrehen / Abfallen, Gas-Endpunkte, Firmware-Update
+- **eingebaut ohne Kabel:** 5× hupen und alles am Handy über das WLAN des Moduls einstellen (schaltet sich selbst wieder ab)
 - verschraubtes 3D-Druck-Gehäuse mit zweifarbiger Beschriftung
 
 ## Inhalt
@@ -34,7 +35,7 @@ Alles ist kostenlos für alle, die die Platine selbst bauen wollen: Platinendate
 | [`docs/`](docs) | Schritt-für-Schritt-Anleitung (DE / EN), Controller-Spickzettel, Bilder |
 | [`hardware/`](hardware) | KiCad-Projekt, Gerber, BOM und CPL für JLCPCB, Schaltplan, Datenblatt |
 | [`enclosure/`](enclosure) | Gehäuse als STL, 3MF und OpenSCAD-Quelle |
-| [`firmware/`](firmware) | PlatformIO-Quellcode und fertige Firmware (Version 1.7) |
+| [`firmware/`](firmware) | PlatformIO-Quellcode und fertige Firmware (Version 1.8) |
 | [`web-setup/`](web-setup) | Setup-Seite (Web Serial, Deutsch / Englisch) |
 
 ## Kurz

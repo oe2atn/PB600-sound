@@ -116,9 +116,9 @@ Für spätere Updates „Update“ wählen, dann bleiben deine Einstellungen erh
 
 ```bash
 # neuer ESP32, alles löschen und neu schreiben
-esptool.py --chip esp32 --baud 460800 write_flash 0x0 firmware/bin/PB600-Sound-1.7-full.bin
+esptool.py --chip esp32 --baud 460800 write_flash 0x0 firmware/bin/PB600-Sound-1.8-full.bin
 # Update, Einstellungen bleiben
-esptool.py --chip esp32 --baud 460800 write_flash 0x10000 firmware/bin/PB600-Sound-1.7-app.bin
+esptool.py --chip esp32 --baud 460800 write_flash 0x10000 firmware/bin/PB600-Sound-1.8-app.bin
 ```
 
 ## 5. Verkabeln
@@ -181,7 +181,7 @@ Wichtig:
 
 <p align="center"><img src="img/setup/connect-de.png" alt="Setup-Seite vor dem Verbinden" width="70%"></p>
 
-Nach dem Verbinden steht oben „verbunden · Firmware 1.7“ und darunter „Verbunden. Jetzt den LiPo anstecken.“:
+Nach dem Verbinden steht oben „verbunden“ mit der Firmware-Version und darunter „Verbunden. Jetzt den LiPo anstecken.“:
 
 <p align="center"><img src="img/setup/connected-de.png" alt="Verbunden" width="80%"></p>
 
@@ -205,6 +205,21 @@ Dann:
 
 Klappt etwas nicht: Unter dem Verbinden-Knopf „Diagnose-Protokoll“ aufklappen. Dort steht alles, was das Modul sendet.
 
+### Einstellen über WLAN, ohne Kabel (ab Firmware 1.8)
+
+Wenn das Modul schon eingebaut ist, geht alles auch ohne USB-Kabel über das WLAN des Moduls, z.B. mit dem Handy draußen beim Probefahren:
+
+1. Modell einschalten, am Controller **Menu** drücken.
+2. **5× schnell hupen** (LB halten, rechten Stick 5× nach oben, innerhalb von 6 Sekunden). Ein **langer Piepton** bestätigt: das WLAN ist an.
+3. Am Handy mit dem WLAN **`PB600-Sound`** verbinden, Passwort **`pb600sound`**.
+4. Die Einstellseite öffnet sich meist von selbst. Sonst im Browser **http://192.168.4.1** aufrufen. Fragt das Handy, ob es ohne Internet verbunden bleiben soll: ja.
+5. Lautstärken, Motor und Gas-Endpunkte einstellen wie oben, dann **„Im Modul speichern“**.
+6. **„WLAN ausschalten“** tippen oder wieder 5× hupen. **Zwei kurze Pieptöne** bestätigen: das WLAN ist aus.
+
+<p align="center"><img src="img/setup/wifi-de.png" alt="WLAN-Einstellseite am Handy" width="45%"></p>
+
+Das WLAN läuft nie dauerhaft: Es schaltet sich nach **10 Minuten ohne Zugriff** selbst ab und ist nach jedem Einschalten des Modells aus.
+
 ## 8. Bedienung
 
 Zum Ausdrucken: [`img/PB600-Sound-Controller-DE.png`](img/PB600-Sound-Controller-DE.png)
@@ -216,6 +231,7 @@ Zum Ausdrucken: [`img/PB600-Sound-Controller-DE.png`](img/PB600-Sound-Controller
 | LT | rückwärts, Motor dreht hoch, **Rückfahrpieper** solange LT gedrückt ist |
 | LB + rechter Stick hoch | Hupe |
 | LB + rechter Stick runter, 1 s halten | Motor an / aus (nur im Stand) |
+| LB + rechter Stick hoch, **5× schnell** | WLAN-Einstellseite an / aus (langer Ton = an, zwei kurze = aus) |
 
 Beim Loslassen von RT oder LT fällt die Drehzahl schnell auf Leerlauf zurück, der Pieper hört sofort auf.
 
@@ -230,6 +246,8 @@ Beim Loslassen von RT oder LT fällt die Drehzahl schnell auf Leerlauf zurück, 
 | Kein Ton, Balken bewegen sich nicht | Menu am Controller drücken; Kanal 7 an J3? Signalkabel richtig herum (S = Signal)? |
 | Kein Ton, Balken bewegen sich | Motor mit LB + Stick runter (1 s) oder Gas starten; Lautstärke „Gesamt“ prüfen; Lautsprecher an J6? |
 | Rückwärts lauter als vorwärts | Gas-Endpunkte kalibrieren (Schritt 7). |
+| Zu leise im Freien | „Gesamt“ bis 300 % möglich (ab Firmware 1.8 weich begrenzt). Größerer, wirkungsvoller Lautsprecher in einem kleinen geschlossenen Gehäuse bringt am meisten. |
+| WLAN geht nicht an | Menu gedrückt? Hupe muss 5× innerhalb von 6 s kommen; zwischen den Stößen den Stick ganz loslassen. |
 | Ticken im Takt der ESP-LED | Nur bei sehr alter Firmware; aktuelle Firmware aufspielen. |
 | Kabel oder Stecker wird heiß / raucht | **Sofort abstecken.** Polarität an J5 prüfen (siehe oben). |
 
