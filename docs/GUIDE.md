@@ -195,12 +195,14 @@ Then:
 
 <p align="center"><img src="img/setup/calibration-en.png" alt="Throttle end points" width="80%"></p>
 3. **Set the volumes:** master, idle, full throttle, start, shutdown, horn, reversing beep. Every change can be heard right away.
-4. **Set up the engine:** maximum rpm (100 % = pitch stays the same, default 130 %), how quickly it revs up and drops back.
+4. **Set up the engine:** maximum rpm (100 % = pitch stays the same, default 140 %), how quickly it revs up and drops back.
 
 <p align="center"><img src="img/setup/volume-en.png" alt="Volume and engine" width="80%"></p>
 5. Click **"Save to module"**. Only then are the values kept after power-off.
 
 <p align="center"><img src="img/setup/save-en.png" alt="Save" width="80%"></p>
+
+Factory settings (firmware 1.9 and later): master 130 %, idle 110 %, full throttle 150 %, start 130 %, shutdown 120 %, horn 90 %, reversing beep 130 %, maximum rpm 140 %, rev up 3, rev down 3.
 
 "Load saved" brings back the last saved values, "Factory settings" resets everything to defaults (save afterwards as well).
 

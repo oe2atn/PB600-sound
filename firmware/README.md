@@ -6,7 +6,7 @@ Firmware for the PB600 Sound Carrier: an adapted copy of
 
 Current version: **1.9** (shown on the setup page and in the serial log as `PB:READY 1.9`).
 
-New in 1.9: the engine no longer starts by giving throttle, only with LB + left stick down (1 s), so you can drive silently.
+New in 1.9: the engine no longer starts by giving throttle, only with LB + left stick down (1 s), so you can drive silently. New factory settings (master 130 %, idle 110 %, full throttle 150 %, start 130 %, shutdown 120 %, horn 90 %, reversing beep 130 %, max rpm 140 %, rev up 3, rev down 3).
 
 New in 1.8: Wi-Fi settings page switched on by sounding the horn 5 times, master volume up to 300 % with soft limiting.
 

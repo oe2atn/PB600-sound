@@ -141,17 +141,17 @@ static bool pbSave()
 
 static void pb600ConfigBegin()
 {
-  // Standardwerte = Werte aus dem Fahrzeugprofil
-  pbDef[K_MASTER] = 100;
-  pbDef[K_IDLE] = engineIdleVolumePercentage;
-  pbDef[K_FULL] = fullThrottleVolumePercentage;
-  pbDef[K_START] = startVolumePercentage;
-  pbDef[K_STOP] = shutdownVolumePercentage;
-  pbDef[K_HORN] = hornVolumePercentage;
-  pbDef[K_BEEP] = reversingVolumePercentage;
-  pbDef[K_RPM] = MAX_RPM_PERCENTAGE;
-  pbDef[K_RISE] = acc;
-  pbDef[K_FALL] = dec;
+  // Werkseinstellungen (ab 1.9, von Tom im Freien abgestimmt)
+  pbDef[K_MASTER] = 130;
+  pbDef[K_IDLE] = 110;
+  pbDef[K_FULL] = 150;
+  pbDef[K_START] = 130;
+  pbDef[K_STOP] = 120;
+  pbDef[K_HORN] = 90;
+  pbDef[K_BEEP] = 130;
+  pbDef[K_RPM] = 140;
+  pbDef[K_RISE] = 3;
+  pbDef[K_FALL] = 3;
   pbDef[K_FWD] = pulseMax[3];
   pbDef[K_REV] = pulseMin[3];
   pbAudio(false);

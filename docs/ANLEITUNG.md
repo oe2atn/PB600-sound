@@ -195,12 +195,14 @@ Dann:
 
 <p align="center"><img src="img/setup/calibration-de.png" alt="Gas-Endpunkte" width="80%"></p>
 3. **Lautstärken einstellen:** Gesamt, Leerlauf, Vollgas, Anlassen, Abstellen, Hupe, Rückfahrpieper. Jede Änderung ist sofort zu hören.
-4. **Motor einstellen:** höchste Drehzahl (100 % = Tonhöhe bleibt gleich, 130 % ist der Standard), wie schnell er hochdreht und wieder abfällt.
+4. **Motor einstellen:** höchste Drehzahl (100 % = Tonhöhe bleibt gleich, 140 % ist der Standard), wie schnell er hochdreht und wieder abfällt.
 
 <p align="center"><img src="img/setup/volume-de.png" alt="Lautstärke und Motor" width="80%"></p>
 5. **„Im Modul speichern“** klicken. Erst dann bleiben die Werte nach dem Ausschalten erhalten.
 
 <p align="center"><img src="img/setup/save-de.png" alt="Speichern" width="80%"></p>
+
+Werkseinstellungen (ab Firmware 1.9): Gesamt 130 %, Leerlauf 110 %, Vollgas 150 %, Anlassen 130 %, Abstellen 120 %, Hupe 90 %, Rückfahrpieper 130 %, höchste Drehzahl 140 %, Hochdrehen 3, Abfallen 3.
 
 „Gespeichertes laden“ holt die zuletzt gespeicherten Werte zurück, „Werkseinstellungen“ setzt alles auf die Standardwerte (danach auch speichern).
 
