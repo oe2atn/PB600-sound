@@ -116,9 +116,9 @@ For later updates choose "Update"; your settings are kept.
 
 ```bash
 # new ESP32, erase and write everything
-esptool.py --chip esp32 --baud 460800 write_flash 0x0 firmware/bin/PB600-Sound-1.8-full.bin
+esptool.py --chip esp32 --baud 460800 write_flash 0x0 firmware/bin/PB600-Sound-1.9-full.bin
 # update, settings are kept
-esptool.py --chip esp32 --baud 460800 write_flash 0x10000 firmware/bin/PB600-Sound-1.8-app.bin
+esptool.py --chip esp32 --baud 460800 write_flash 0x10000 firmware/bin/PB600-Sound-1.9-app.bin
 ```
 
 ## 5. Wiring
@@ -228,7 +228,7 @@ To print: [`img/PB600-Sound-Controller-EN.png`](img/PB600-Sound-Controller-EN.pn
 | On the controller | Effect |
 |---|---|
 | Menu | unlock / lock tracks and sound (locked after power-up) |
-| RT | forward, engine revs up; **giving throttle starts the engine** |
+| RT | forward, engine revs up. Throttle does **not** start the engine, so you can drive silently |
 | LT | reverse, engine revs up, **reversing beep** while LT is held |
 | LB + left stick up | horn |
 | LB + left stick down, hold 1 s | engine on / off (only when standing still) |
@@ -245,7 +245,7 @@ When RT or LT is released, the rpm drops back to idle quickly and the beep stops
 | Page says "your browser cannot do this" | use Chrome or Edge on a computer. |
 | Log shows "Invalid command!" | old firmware. Install "Update" at the bottom of the setup page. |
 | No sound, bars do not move | press Menu on the controller; channel 7 on J3? Signal lead the right way round (S = signal)? |
-| No sound, bars move | start the engine with LB + stick down (1 s) or throttle; check master volume; speaker on J6? |
+| No sound, bars move | start the engine with LB + left stick down (1 s); check master volume; speaker on J6? |
 | Reverse louder than forward | calibrate the throttle end points (step 7). |
 | Too quiet outdoors | master up to 300 % (soft limited from firmware 1.8). A larger, efficient speaker in a small closed box helps most. |
 | Wi-Fi does not switch on | Menu pressed? The horn must come 5 times within 6 s; release the stick fully between pushes. |

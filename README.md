@@ -35,7 +35,7 @@ Everything is free for anyone who wants to build the board themselves: PCB data 
 | [`docs/`](docs) | step-by-step guide (EN / DE), controller cheat sheets, pictures |
 | [`hardware/`](hardware) | KiCad project, Gerber, BOM and CPL for JLCPCB, schematic, data sheet |
 | [`enclosure/`](enclosure) | STL, 3MF and OpenSCAD source of the enclosure |
-| [`firmware/`](firmware) | PlatformIO source and ready-made binaries (version 1.8) |
+| [`firmware/`](firmware) | PlatformIO source and ready-made binaries (version 1.9) |
 | [`web-setup/`](web-setup) | setup page (Web Serial, German / English) |
 
 ## Quick start

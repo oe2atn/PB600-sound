@@ -25,7 +25,7 @@
 #include <DNSServer.h>
 #include "pb600Page.h"
 
-#define PB600_FW_VERSION "1.8"
+#define PB600_FW_VERSION "1.9"
 #define PB_AP_SSID "PB600-Sound"
 #define PB_AP_PASS "pb600sound"
 #define PB_AP_TIMEOUT (10UL * 60UL * 1000UL) // WLAN aus nach 10 min ohne Zugriff

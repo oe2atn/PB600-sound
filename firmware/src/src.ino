@@ -4121,7 +4121,11 @@ void engineOnOff()
 #endif
 
   // Engine start detection
+#ifdef PB600_CONTROLS
+  if (false) // PB600: Motor startet nie über Gas, nur über LB + Stick runter (lautlos fahren möglich)
+#else
   if (currentThrottle > 100 && !airBrakeTrigger)
+#endif
   {
     engineOn = true;
 

@@ -4,7 +4,9 @@ Firmware for the PB600 Sound Carrier: an adapted copy of
 [Rc_Engine_Sound_ESP32](https://github.com/TheDIYGuy999/Rc_Engine_Sound_ESP32) by TheDIYGuy999
 (version 9.15.0-b8, October 2026) for the 4x3D Xbox receiver in PWM mode.
 
-Current version: **1.8** (shown on the setup page and in the serial log as `PB:READY 1.8`).
+Current version: **1.9** (shown on the setup page and in the serial log as `PB:READY 1.9`).
+
+New in 1.9: the engine no longer starts by giving throttle, only with LB + left stick down (1 s), so you can drive silently.
 
 New in 1.8: Wi-Fi settings page switched on by sounding the horn 5 times, master volume up to 300 % with soft limiting.
 
@@ -12,15 +14,15 @@ New in 1.8: Wi-Fi settings page switched on by sounding the horn 5 times, master
 
 | File | Address | Use |
 |---|---|---|
-| `bin/PB600-Sound-1.8-full.bin` | `0x0` | new or empty ESP32; erases all settings |
-| `bin/PB600-Sound-1.8-app.bin` | `0x10000` | update; settings are kept |
+| `bin/PB600-Sound-1.9-full.bin` | `0x0` | new or empty ESP32; erases all settings |
+| `bin/PB600-Sound-1.9-app.bin` | `0x10000` | update; settings are kept |
 
 Easiest: the [setup page](https://oe2atn.github.io/PB600-sound/web-setup/?lang=en) installs them with one click.
 With esptool:
 
 ```bash
-esptool.py --chip esp32 --baud 460800 write_flash 0x0 bin/PB600-Sound-1.8-full.bin
-esptool.py --chip esp32 --baud 460800 write_flash 0x10000 bin/PB600-Sound-1.8-app.bin
+esptool.py --chip esp32 --baud 460800 write_flash 0x0 bin/PB600-Sound-1.9-full.bin
+esptool.py --chip esp32 --baud 460800 write_flash 0x10000 bin/PB600-Sound-1.9-app.bin
 ```
 
 ## Building
