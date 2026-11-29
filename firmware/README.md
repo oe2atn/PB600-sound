@@ -62,7 +62,7 @@ Changes in `src/src.ino`:
 
 ## Wi-Fi settings page (1.8)
 
-- **On / off:** FN channel above 1900 µs 5 times within 6 s (LB + right stick up 5 times). Feedback: one long beep = on, two short beeps = off.
+- **On / off:** FN channel above 1900 µs 5 times within 6 s (LB + left stick up 5 times). Feedback: one long beep = on, two short beeps = off.
 - Access point `PB600-Sound`, password `pb600sound`, channel 6, 11 dBm, page at `http://192.168.4.1` with captive portal (DNS answers every name with 192.168.4.1).
 - Switches off by itself after 10 minutes without a request, via the button on the page, by 5 horn pushes, and on every reboot.
 - The page (`src/src/pb600Page.h`) uses `GET /c?q=<command>` with the same commands as USB, plus `live` (JSON) and `off`.

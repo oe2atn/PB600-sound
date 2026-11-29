@@ -155,7 +155,7 @@ Für das Soundmodul sind zwei Kanäle wichtig. Die vorgeschlagene Tastenbelegung
 |---|---|---|
 | Anschluss am Modul | J3 THR | J4 FN |
 | Input type | Opposing axis (Triggers) | Proportional/direct (Joystick axis) |
-| Eingabe | RT = vorwärts, LT = rückwärts | rechter Stick oben/unten (RY) |
+| Eingabe | RT = vorwärts, LT = rückwärts | **linker** Stick oben/unten (LY) |
 | Shift-Taste | keine | **LB** gedrückt halten |
 | Scale | 100 % | 100 % |
 | Dead zone | 5 % | 20 % |
@@ -168,6 +168,7 @@ Wichtig:
 
 - Kanal 7 muss in Neutralstellung **1500 µs** ausgeben, ganz durchgezogen etwa 1000 bzw. 2000 µs. Die genauen Endwerte gleicht das Soundmodul beim Einrichten selbst ab (Schritt 7).
 - Kanal 13 braucht keine Kalibrierung. Oben (über ca. 1900 µs) kommt die Hupe, unten (unter 1150 µs, 1 s halten) wird der Motor ein- oder ausgeschaltet.
+- Linker Stick oben/unten ist sonst frei (der linke Stick lenkt nur links/rechts). Auf dem rechten Stick würde LB + runter zugleich das Schild senken, weil der Empfänger das Schild bei gedrückter LB nicht sperrt.
 - Nach dem Einschalten sind Ketten und Sound gesperrt. Zuerst **Menu** drücken, sonst kommt am Soundmodul kein Signal an.
 
 ## 7. Erster Start und Einstellungen im Browser
@@ -210,7 +211,7 @@ Klappt etwas nicht: Unter dem Verbinden-Knopf „Diagnose-Protokoll“ aufklappe
 Wenn das Modul schon eingebaut ist, geht alles auch ohne USB-Kabel über das WLAN des Moduls, z.B. mit dem Handy draußen beim Probefahren:
 
 1. Modell einschalten, am Controller **Menu** drücken.
-2. **5× schnell hupen** (LB halten, rechten Stick 5× nach oben, innerhalb von 6 Sekunden). Ein **langer Piepton** bestätigt: das WLAN ist an.
+2. **5× schnell hupen** (LB halten, linken Stick 5× nach oben, innerhalb von 6 Sekunden). Ein **langer Piepton** bestätigt: das WLAN ist an.
 3. Am Handy mit dem WLAN **`PB600-Sound`** verbinden, Passwort **`pb600sound`**.
 4. Die Einstellseite öffnet sich meist von selbst. Sonst im Browser **http://192.168.4.1** aufrufen. Fragt das Handy, ob es ohne Internet verbunden bleiben soll: ja.
 5. Lautstärken, Motor und Gas-Endpunkte einstellen wie oben, dann **„Im Modul speichern“**.
@@ -229,9 +230,9 @@ Zum Ausdrucken: [`img/PB600-Sound-Controller-DE.png`](img/PB600-Sound-Controller
 | Menu | Ketten und Sound freigeben / sperren (nach dem Einschalten gesperrt) |
 | RT | vorwärts, Motor dreht hoch; **Gas geben startet den Motor** |
 | LT | rückwärts, Motor dreht hoch, **Rückfahrpieper** solange LT gedrückt ist |
-| LB + rechter Stick hoch | Hupe |
-| LB + rechter Stick runter, 1 s halten | Motor an / aus (nur im Stand) |
-| LB + rechter Stick hoch, **5× schnell** | WLAN-Einstellseite an / aus (langer Ton = an, zwei kurze = aus) |
+| LB + linker Stick hoch | Hupe |
+| LB + linker Stick runter, 1 s halten | Motor an / aus (nur im Stand) |
+| LB + linker Stick hoch, **5× schnell** | WLAN-Einstellseite an / aus (langer Ton = an, zwei kurze = aus) |
 
 Beim Loslassen von RT oder LT fällt die Drehzahl schnell auf Leerlauf zurück, der Pieper hört sofort auf.
 

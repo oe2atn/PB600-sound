@@ -12,7 +12,7 @@
 //   L1 / L0      -> PB:LIVE {json} alle 100 ms an / aus
 //   A1 / A0      -> PB:WIFI 1 / 0          WLAN-Einstellseite an / aus
 //
-// WLAN-Einstellseite (ab 1.8): 5x hupen innerhalb von 6 s (LB + rechter Stick hoch) schaltet das WLAN
+// WLAN-Einstellseite (ab 1.8): 5x hupen innerhalb von 6 s (LB + linker Stick hoch) schaltet das WLAN
 // "PB600-Sound" (Passwort "pb600sound") ein bzw. wieder aus. Seite: http://192.168.4.1 (öffnet sich am Handy
 // meist von selbst). Nach 10 Minuten ohne Zugriff und nach jedem Neustart ist das WLAN aus.
 // Rückmeldung über den Rückfahrpieper: ein langer Ton = WLAN an, zwei kurze = WLAN aus.

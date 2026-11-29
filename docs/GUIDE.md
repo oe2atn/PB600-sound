@@ -155,7 +155,7 @@ Two channels matter for the sound module. The suggested button mapping:
 |---|---|---|
 | Module input | J3 THR | J4 FN |
 | Input type | Opposing axis (Triggers) | Proportional/direct (Joystick axis) |
-| Input | RT = forward, LT = reverse | right stick up/down (RY) |
+| Input | RT = forward, LT = reverse | **left** stick up/down (LY) |
 | Shift button | none | hold **LB** |
 | Scale | 100 % | 100 % |
 | Dead zone | 5 % | 20 % |
@@ -168,6 +168,7 @@ Important:
 
 - Channel 7 must output **1500 µs** at neutral and about 1000 / 2000 µs fully pulled. The module matches the exact end points itself during setup (step 7).
 - Channel 13 needs no calibration. Up (above about 1900 µs) sounds the horn, down (below 1150 µs, hold 1 s) switches the engine on or off.
+- Left stick up/down is otherwise unused (the left stick only steers left/right). On the right stick, LB + down would also lower the blade, because the receiver does not block the blade while LB is held.
 - After power-up the tracks and sound are locked. Press **Menu** first, otherwise no signal reaches the sound module.
 
 ## 7. First start and settings in the browser
@@ -210,7 +211,7 @@ If something does not work: open "Diagnostic log" below the Connect button. It s
 Once the module is built in, everything can also be set without a USB cable over the module's own Wi-Fi, e.g. with your phone outdoors while test driving:
 
 1. Switch the model on, press **Menu** on the controller.
-2. **Sound the horn 5 times quickly** (hold LB, push the right stick up 5 times within 6 seconds). A **long beep** confirms: Wi-Fi is on.
+2. **Sound the horn 5 times quickly** (hold LB, push the left stick up 5 times within 6 seconds). A **long beep** confirms: Wi-Fi is on.
 3. On your phone join the Wi-Fi **`PB600-Sound`**, password **`pb600sound`**.
 4. The settings page usually opens by itself. Otherwise open **http://192.168.4.1** in the browser. If the phone asks whether to stay connected without internet: yes.
 5. Set volumes, engine and throttle end points as above, then **"Save to module"**.
@@ -229,9 +230,9 @@ To print: [`img/PB600-Sound-Controller-EN.png`](img/PB600-Sound-Controller-EN.pn
 | Menu | unlock / lock tracks and sound (locked after power-up) |
 | RT | forward, engine revs up; **giving throttle starts the engine** |
 | LT | reverse, engine revs up, **reversing beep** while LT is held |
-| LB + right stick up | horn |
-| LB + right stick down, hold 1 s | engine on / off (only when standing still) |
-| LB + right stick up, **5 times quickly** | Wi-Fi settings page on / off (long beep = on, two short = off) |
+| LB + left stick up | horn |
+| LB + left stick down, hold 1 s | engine on / off (only when standing still) |
+| LB + left stick up, **5 times quickly** | Wi-Fi settings page on / off (long beep = on, two short = off) |
 
 When RT or LT is released, the rpm drops back to idle quickly and the beep stops at once.
 
