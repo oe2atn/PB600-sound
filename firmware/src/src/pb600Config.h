@@ -28,7 +28,7 @@
 #include <DNSServer.h>
 #include "pb600Page.h"
 
-#define PB600_FW_VERSION "2.0"
+#define PB600_FW_VERSION "2.1"
 #define PB_AP_SSID "PB600-Sound"
 #define PB_AP_PASS "pb600sound"
 #define PB_AP_TIMEOUT (10UL * 60UL * 1000UL) // WLAN aus nach 10 min ohne Zugriff
@@ -315,9 +315,15 @@ static void pbGestureLoop()
 static unsigned long pbTestLast = 0;
 static void pbTestEnd()
 {
+  if (!pbTest)
+    return;
   pbTest = false;
   pbTestThr = 1500;
   pbTestFn = 1500;
+  // ohne Empfänger bleibt sonst der letzte Testwert stehen: Gas und FN auf Neutral, Motor abstellen
+  pulseWidthRaw[THROTTLE] = 1500;
+  pulseWidthRaw[HORN] = 1500;
+  engineOn = false;
 }
 
 static void pbCommand(char *c, Print &out)
@@ -444,7 +450,7 @@ void pb600ConfigLoop()
   pbGestureLoop();
   pbSignalLoop();
   if (pbTest && millis() - pbTestLast > PB_TEST_TIMEOUT)
-  { // Seite geschlossen oder Verbindung weg: Testmodus beenden
+  { // Seite geschlossen oder Verbindung weg: Testmodus beenden, Motor aus
     pbTestEnd();
     Serial.print("PB:TEST 0\n");
   }
