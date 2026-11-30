@@ -35,7 +35,7 @@ Alles ist kostenlos für alle, die die Platine selbst bauen wollen: Platinendate
 | [`docs/`](docs) | Schritt-für-Schritt-Anleitung (DE / EN), Controller-Spickzettel, Bilder |
 | [`hardware/`](hardware) | KiCad-Projekt, Gerber, BOM und CPL für JLCPCB, Schaltplan, Datenblatt |
 | [`enclosure/`](enclosure) | Gehäuse als STL, 3MF und OpenSCAD-Quelle |
-| [`firmware/`](firmware) | PlatformIO-Quellcode und fertige Firmware (Version 1.9) |
+| [`firmware/`](firmware) | PlatformIO-Quellcode und fertige Firmware (Version 2.0) |
 | [`web-setup/`](web-setup) | Setup-Seite (Web Serial, Deutsch / Englisch) |
 
 ## Kurz

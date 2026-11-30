@@ -116,9 +116,9 @@ Für spätere Updates „Update“ wählen, dann bleiben deine Einstellungen erh
 
 ```bash
 # neuer ESP32, alles löschen und neu schreiben
-esptool.py --chip esp32 --baud 460800 write_flash 0x0 firmware/bin/PB600-Sound-1.9-full.bin
+esptool.py --chip esp32 --baud 460800 write_flash 0x0 firmware/bin/PB600-Sound-2.0-full.bin
 # Update, Einstellungen bleiben
-esptool.py --chip esp32 --baud 460800 write_flash 0x10000 firmware/bin/PB600-Sound-1.9-app.bin
+esptool.py --chip esp32 --baud 460800 write_flash 0x10000 firmware/bin/PB600-Sound-2.0-app.bin
 ```
 
 ## 5. Verkabeln
@@ -222,6 +222,15 @@ Wenn das Modul schon eingebaut ist, geht alles auch ohne USB-Kabel über das WLA
 <p align="center"><img src="img/setup/wifi-de.png" alt="WLAN-Einstellseite am Handy" width="45%"></p>
 
 Das WLAN läuft nie dauerhaft: Es schaltet sich nach **10 Minuten ohne Zugriff** selbst ab und ist nach jedem Einschalten des Modells aus.
+
+### Test ohne Empfänger (ab Firmware 2.0)
+
+Zum Ausprobieren auf der Werkbank muss das Modul nicht ins Modell. Lautsprecher an J6, Strom an J5, Empfänger weglassen:
+
+- **Ohne Kabel:** Kommt 8 Sekunden nach dem Einschalten kein Signal vom Empfänger, geht das WLAN von selbst an (ein langer Piepton). Mit dem Handy verbinden wie oben.
+- **Mit USB:** Setup-Seite verbinden wie in Schritt 7.
+
+Auf beiden Seiten gibt es die Karte **„Test ohne Empfänger“**: Gas-Regler (vorwärts / rückwärts), „Motor an / aus“, „Hupe (halten)“ und „Test beenden“. Der Test ersetzt die Signale des Empfängers und endet von selbst, sobald die Seite geschlossen oder die Verbindung getrennt wird.
 
 ## 8. Bedienung
 

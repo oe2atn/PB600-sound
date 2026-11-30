@@ -25,6 +25,8 @@ button:active{transform:scale(.97)}
 .cal{display:grid;grid-template-columns:1fr auto auto;gap:8px 10px;align-items:center}
 #msg{min-height:22px;font-size:14px;margin:10px 0 0;color:#6ee38f}#msg.err{color:#ff8a80}
 .dirty{display:inline-block;font-size:12px;padding:3px 10px;border-radius:999px;background:#3a2a12;color:#ffcc66;margin-left:6px;vertical-align:middle}
+.tst{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}.tst input{grid-column:1/3}
+button.on{background:#ff2d78;border-color:#ff2d78}
 .lang{float:right;font-size:13px}.lang a{color:#9aa0b4;margin-left:8px;text-decoration:none}.lang a.on{color:#fff;font-weight:700}
 </style></head><body><main>
 <div class="lang"><a href="#" data-l="de">DE</a><a href="#" data-l="en">EN</a></div>
@@ -33,6 +35,9 @@ button:active{transform:scale(.97)}
 <div class="live"><span data-t="thr"></span><div class="bar"><i id="bThr"></i></div><span id="vThr">–</span>
 <span data-t="lrpm"></span><div class="bar"><i id="bRpm"></i></div><span id="vRpm">–</span></div>
 <div style="font-size:13.5px;color:#9aa0b4"><span data-t="eng"></span> <b id="vRun" style="color:#fff">–</b></div></div>
+<div class="card"><h2 data-t="test"></h2><p class="sub" data-t="testt" style="margin-top:-6px"></p>
+<div class="tst"><label data-t="tgas" style="font-weight:600"></label><span class="val" id="vtg">0 %</span><input type="range" id="tg" min="-100" max="100" value="0"></div>
+<div class="btns"><button id="teng" data-t="teng"></button><button id="thorn" data-t="thorn"></button><button onclick="tzero()" data-t="tzero"></button><button class="red" onclick="tstop()" data-t="tend"></button></div></div>
 <div class="card"><h2 data-t="vol"></h2><div id="vols"></div></div>
 <div class="card"><h2 data-t="motor"></h2><div id="mot"></div></div>
 <div class="card"><h2 data-t="calh"></h2><p class="sub" data-t="calt" style="margin-top:-6px"></p>
@@ -43,9 +48,9 @@ button:active{transform:scale(.97)}
 <div class="card"><h2 data-t="wifi"></h2><p class="sub" data-t="wifit" style="margin-top:-6px"></p><button class="red" onclick="off()" data-t="off"></button></div>
 <p class="sub" style="text-align:center" id="fw"></p>
 </main><script>
-var T={de:{sub:'Einstellungen über das WLAN des Moduls. Jede Änderung ist sofort zu hören.',live:'Live vom Empfänger',thr:'Gas',lrpm:'Drehzahl',eng:'Motor:',on:'läuft',offs:'aus',vol:'Lautstärke',motor:'Motor',calh:'Gas-Endpunkte',calt:'RT bzw. LT ganz durchziehen, halten und „Übernehmen“ tippen.',fwd:'Vollgas vorwärts',rev:'Vollgas rückwärts',take:'Übernehmen',save:'Im Modul speichern',load:'Gespeichertes laden',def:'Werkseinstellungen',saved:'Im Modul gespeichert.',savefail:'Speichern hat nicht geklappt.',unsaved:'nicht gespeichert',wifi:'WLAN',wifit:'Schaltet sich nach 10 Minuten ohne Zugriff selbst ab. Wieder einschalten: 5× hupen (LB + linker Stick hoch).',off:'WLAN ausschalten',offd:'WLAN ist aus. Du kannst diese Seite schließen.',calerr:'Kein gültiges Gassignal. Menu gedrückt?',lost:'Keine Verbindung zum Modul.',
+var T={de:{sub:'Einstellungen über das WLAN des Moduls. Jede Änderung ist sofort zu hören.',live:'Live vom Empfänger',thr:'Gas',lrpm:'Drehzahl',eng:'Motor:',on:'läuft',offs:'aus',vol:'Lautstärke',motor:'Motor',calh:'Gas-Endpunkte',calt:'RT bzw. LT ganz durchziehen, halten und „Übernehmen“ tippen.',fwd:'Vollgas vorwärts',rev:'Vollgas rückwärts',take:'Übernehmen',save:'Im Modul speichern',load:'Gespeichertes laden',def:'Werkseinstellungen',saved:'Im Modul gespeichert.',savefail:'Speichern hat nicht geklappt.',unsaved:'nicht gespeichert',wifi:'WLAN',wifit:'Schaltet sich nach 10 Minuten ohne Zugriff selbst ab. Wieder einschalten: 5× hupen (LB + linker Stick hoch). Ohne Empfänger geht es 8 s nach dem Einschalten von selbst an.',off:'WLAN ausschalten',test:'Test ohne Empfänger',testt:'Für die Werkbank: Gas, Motor und Hupe von hier aus steuern. Der Test endet von selbst, sobald diese Seite zu ist.',tgas:'Gas',teng:'Motor an / aus',thorn:'Hupe (halten)',tzero:'Gas 0',tend:'Test beenden',offd:'WLAN ist aus. Du kannst diese Seite schließen.',calerr:'Kein gültiges Gassignal. Menu gedrückt?',lost:'Keine Verbindung zum Modul.',
 master:['Gesamt','über 100 % wird es lauter, kann aber verzerren'],idle:['Motor im Leerlauf'],full:['Motor bei Vollgas'],start:['Anlassen'],stop:['Abstellen'],horn:['Hupe'],beep:['Rückfahrpieper'],rpm:['Höchste Drehzahl','100 % = Tonhöhe bleibt gleich'],rise:['Hochdrehen','1 = träge, 10 = sofort'],fall:['Drehzahl abfallen','1 = langsam, 20 = sofort']},
-en:{sub:'Settings over the module\'s Wi-Fi. Every change can be heard right away.',live:'Live from the receiver',thr:'Throttle',lrpm:'rpm',eng:'Engine:',on:'running',offs:'off',vol:'Volume',motor:'Engine',calh:'Throttle end points',calt:'Pull RT or LT fully, hold and tap "Take".',fwd:'Full throttle forward',rev:'Full throttle reverse',take:'Take',save:'Save to module',load:'Load saved',def:'Factory settings',saved:'Saved to the module.',savefail:'Saving failed.',unsaved:'not saved',wifi:'Wi-Fi',wifit:'Switches itself off after 10 minutes without access. To switch on again: sound the horn 5 times (LB + left stick up).',off:'Switch Wi-Fi off',offd:'Wi-Fi is off. You can close this page.',calerr:'No valid throttle signal. Menu pressed?',lost:'No connection to the module.',
+en:{sub:'Settings over the module\'s Wi-Fi. Every change can be heard right away.',live:'Live from the receiver',thr:'Throttle',lrpm:'rpm',eng:'Engine:',on:'running',offs:'off',vol:'Volume',motor:'Engine',calh:'Throttle end points',calt:'Pull RT or LT fully, hold and tap "Take".',fwd:'Full throttle forward',rev:'Full throttle reverse',take:'Take',save:'Save to module',load:'Load saved',def:'Factory settings',saved:'Saved to the module.',savefail:'Saving failed.',unsaved:'not saved',wifi:'Wi-Fi',wifit:'Switches itself off after 10 minutes without access. To switch on again: sound the horn 5 times (LB + left stick up). Without a receiver it switches on by itself 8 s after power-up.',off:'Switch Wi-Fi off',test:'Test without receiver',testt:'For the workbench: control throttle, engine and horn from here. The test ends by itself as soon as this page is closed.',tgas:'Throttle',teng:'Engine on / off',thorn:'Horn (hold)',tzero:'Throttle 0',tend:'End test',offd:'Wi-Fi is off. You can close this page.',calerr:'No valid throttle signal. Menu pressed?',lost:'No connection to the module.',
 master:['Master','above 100 % gets louder but may distort'],idle:['Engine at idle'],full:['Engine at full throttle'],start:['Start'],stop:['Shutdown'],horn:['Horn'],beep:['Reversing beep'],rpm:['Maximum rpm','100 % = pitch stays the same'],rise:['Rev up','1 = sluggish, 10 = instant'],fall:['Rev down','1 = slow, 20 = instant']}};
 var L=(localStorage.pbl||navigator.language||'de').slice(0,2)=='de'?'de':'en',t=function(k){return T[L][k]},C=null,dirty=false,tm={};
 function $(i){return document.getElementById(i)}
@@ -73,5 +78,16 @@ function live(){fetch('/c?q=live').then(function(r){return r.json()}).then(funct
 }).catch(function(){}).then(function(){setTimeout(live,400)})}
 function lang(){document.querySelectorAll('[data-t]').forEach(function(e){e.textContent=t(e.dataset.t)});$('sub').textContent=t('sub');
  document.querySelectorAll('.lang a').forEach(function(a){a.className=a.dataset.l==L?'on':'';a.onclick=function(ev){ev.preventDefault();L=a.dataset.l;try{localStorage.pbl=L}catch(e){}lang();if(C)build();setDirty(dirty)}});document.documentElement.lang=L}
+
+var TS=null,tThr=1500,tFn=1500,tFnT=null;
+function tsend(){fetch('/c?q='+encodeURIComponent('T '+tThr+' '+tFn)).catch(function(){})}
+function tstart(){if(!TS){TS=setInterval(tsend,400)}tsend()}
+function tstop(){clearInterval(TS);TS=null;clearTimeout(tFnT);tThr=tFn=1500;$('tg').value=0;$('vtg').textContent='0 %';fetch('/c?q=T0')}
+function tus(v){if(!C)return 1500;return Math.round(v>=0?1500+v/100*(C.fwd[0]-1500):1500+(-v)/100*(C.rev[0]-1500))}
+function tzero(){$('tg').value=0;$('vtg').textContent='0 %';tThr=1500;tstart()}
+$('tg').oninput=function(){var v=+$('tg').value;$('vtg').textContent=v+' %';tThr=tus(v);tstart()};
+$('teng').onclick=function(){clearTimeout(tFnT);tFn=1000;tstart();tFnT=setTimeout(function(){tFn=1500;tsend()},1300)};
+var hb=$('thorn');function hon(e){e.preventDefault();clearTimeout(tFnT);tFn=2000;hb.className='on';tstart()}function hoff(){if(tFn==2000){tFn=1500;hb.className='';tsend()}}
+hb.addEventListener('pointerdown',hon);hb.addEventListener('pointerup',hoff);hb.addEventListener('pointerleave',hoff);hb.addEventListener('pointercancel',hoff);
 lang();q('?');live();
 </script></body></html>)HTML";

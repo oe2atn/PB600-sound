@@ -116,9 +116,9 @@ For later updates choose "Update"; your settings are kept.
 
 ```bash
 # new ESP32, erase and write everything
-esptool.py --chip esp32 --baud 460800 write_flash 0x0 firmware/bin/PB600-Sound-1.9-full.bin
+esptool.py --chip esp32 --baud 460800 write_flash 0x0 firmware/bin/PB600-Sound-2.0-full.bin
 # update, settings are kept
-esptool.py --chip esp32 --baud 460800 write_flash 0x10000 firmware/bin/PB600-Sound-1.9-app.bin
+esptool.py --chip esp32 --baud 460800 write_flash 0x10000 firmware/bin/PB600-Sound-2.0-app.bin
 ```
 
 ## 5. Wiring
@@ -222,6 +222,15 @@ Once the module is built in, everything can also be set without a USB cable over
 <p align="center"><img src="img/setup/wifi-en.png" alt="Wi-Fi settings page on a phone" width="45%"></p>
 
 The Wi-Fi never runs permanently: it switches itself off after **10 minutes without access** and is off after every power-up.
+
+### Test without a receiver (firmware 2.0 and later)
+
+To try the module on the workbench it does not need to go into the model. Speaker to J6, power to J5, no receiver:
+
+- **No cable:** if there is no receiver signal 8 seconds after power-up, the Wi-Fi switches on by itself (one long beep). Connect your phone as above.
+- **With USB:** connect the setup page as in step 7.
+
+Both pages have a **“Test without receiver”** card: throttle slider (forward / reverse), “Engine on / off”, “Horn (hold)” and “End test”. The test replaces the receiver signals and ends by itself as soon as the page is closed or the connection is lost.
 
 ## 8. Operation
 

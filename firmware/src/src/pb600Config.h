@@ -11,11 +11,14 @@
 //   C F / C R    -> PB:CFG {json}          aktuellen Gas-Ausschlag als Endpunkt vorwärts / rückwärts übernehmen
 //   L1 / L0      -> PB:LIVE {json} alle 100 ms an / aus
 //   A1 / A0      -> PB:WIFI 1 / 0          WLAN-Einstellseite an / aus
+//   T gas fn     -> PB:TEST 1              Testmodus ohne Empfänger: Gas- und FN-Puls in µs vorgeben (ab 2.0)
+//   T0           -> PB:TEST 0              Testmodus aus (geht auch von selbst aus, 3 s ohne T-Befehl)
 //
 // WLAN-Einstellseite (ab 1.8): 5x hupen innerhalb von 6 s (LB + linker Stick hoch) schaltet das WLAN
 // "PB600-Sound" (Passwort "pb600sound") ein bzw. wieder aus. Seite: http://192.168.4.1 (öffnet sich am Handy
 // meist von selbst). Nach 10 Minuten ohne Zugriff und nach jedem Neustart ist das WLAN aus.
 // Rückmeldung über den Rückfahrpieper: ein langer Ton = WLAN an, zwei kurze = WLAN aus.
+// Werkbank (ab 2.0): Kommt 8 s nach dem Einschalten kein Gas-Signal vom Empfänger, geht das WLAN von selbst an.
 //
 #pragma once
 #ifdef PB600_CONFIG
@@ -25,12 +28,14 @@
 #include <DNSServer.h>
 #include "pb600Page.h"
 
-#define PB600_FW_VERSION "1.9"
+#define PB600_FW_VERSION "2.0"
 #define PB_AP_SSID "PB600-Sound"
 #define PB_AP_PASS "pb600sound"
 #define PB_AP_TIMEOUT (10UL * 60UL * 1000UL) // WLAN aus nach 10 min ohne Zugriff
 #define PB_GESTURE_N 5                        // so oft hupen ...
 #define PB_GESTURE_MS 6000                    // ... innerhalb dieser Zeit
+#define PB_TEST_TIMEOUT 3000                  // ms ohne Testbefehl, dann ist der Testmodus wieder aus
+#define PB_BENCH_MS 8000                      // ohne Empfänger-Signal geht das WLAN nach dieser Zeit von selbst an
 
 enum { K_MASTER, K_IDLE, K_FULL, K_START, K_STOP, K_HORN, K_BEEP, K_RPM, K_RISE, K_FALL, K_FWD, K_REV, K_COUNT };
 static const char *const PB_KEY[K_COUNT] = {"master", "idle", "full", "start", "stop", "horn", "beep", "rpm", "rise", "fall", "fwd", "rev"};
@@ -212,9 +217,9 @@ static void pbWebCmd()
   pbWeb.sendHeader("Cache-Control", "no-store");
   if (q == "live")
   {
-    char b[96];
-    snprintf(b, sizeof(b), "{\"thr\":%d,\"fn\":%d,\"t\":%d,\"rpm\":%d,\"run\":%d}",
-             pulseWidthRaw3[3], pulseWidthRaw3[4], currentThrottle, currentRpm, engineRunning ? 1 : 0);
+    char b[112];
+    snprintf(b, sizeof(b), "{\"thr\":%d,\"fn\":%d,\"t\":%d,\"rpm\":%d,\"run\":%d,\"test\":%d}",
+             pulseWidthRaw3[3], pulseWidthRaw3[4], currentThrottle, currentRpm, engineRunning ? 1 : 0, pbTest ? 1 : 0);
     pbWeb.send(200, "application/json", b);
     return;
   }
@@ -306,6 +311,15 @@ static void pbGestureLoop()
 }
 
 
+// ---------- Testmodus ohne Empfänger ----------
+static unsigned long pbTestLast = 0;
+static void pbTestEnd()
+{
+  pbTest = false;
+  pbTestThr = 1500;
+  pbTestFn = 1500;
+}
+
 static void pbCommand(char *c, Print &out)
 {
   while (*c == ' ')
@@ -380,6 +394,24 @@ static void pbCommand(char *c, Print &out)
   case 'A':
     pbWifi(c[1] == '1');
     break;
+  case 'T':
+  { // Testmodus ohne Empfänger: "T <gas µs> <fn µs>", "T0" = aus
+    int thr, fn;
+    if (sscanf(c + 1, " %d %d", &thr, &fn) == 2)
+    {
+      pbTestThr = constrain(thr, 900, 2100);
+      pbTestFn = constrain(fn, 900, 2100);
+      pbTestLast = millis();
+      pbTest = true;
+      out.print("PB:TEST 1\n");
+    }
+    else
+    {
+      pbTestEnd();
+      out.print("PB:TEST 0\n");
+    }
+    break;
+  }
   default:
     out.print("PB:ERR cmd\n");
   }
@@ -411,6 +443,18 @@ void pb600ConfigLoop()
   }
   pbGestureLoop();
   pbSignalLoop();
+  if (pbTest && millis() - pbTestLast > PB_TEST_TIMEOUT)
+  { // Seite geschlossen oder Verbindung weg: Testmodus beenden
+    pbTestEnd();
+    Serial.print("PB:TEST 0\n");
+  }
+  static bool pbBenchChecked = false;
+  if (!pbBenchChecked && millis() > PB_BENCH_MS)
+  { // kein Empfänger angesteckt (Werkbank): WLAN einmal von selbst einschalten
+    pbBenchChecked = true;
+    if (pbRxCount < 100)
+      pbWifi(true);
+  }
   if (pbWifiOn)
   {
     pbDns.processNextRequest();
@@ -425,8 +469,8 @@ void pb600ConfigLoop()
   if (pbLive && millis() - lastLive > 100)
   {
     lastLive = millis();
-    Serial.printf("PB:LIVE {\"thr\":%d,\"fn\":%d,\"t\":%d,\"rpm\":%d,\"run\":%d}\n",
-                  pulseWidthRaw3[3], pulseWidthRaw3[4], currentThrottle, currentRpm, engineRunning ? 1 : 0);
+    Serial.printf("PB:LIVE {\"thr\":%d,\"fn\":%d,\"t\":%d,\"rpm\":%d,\"run\":%d,\"test\":%d}\n",
+                  pulseWidthRaw3[3], pulseWidthRaw3[4], currentThrottle, currentRpm, engineRunning ? 1 : 0, pbTest ? 1 : 0);
   }
 }
 #endif

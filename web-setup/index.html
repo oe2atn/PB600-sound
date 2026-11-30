@@ -110,6 +110,9 @@ input[type=range]::-moz-range-track{height:6px;border-radius:999px;background:rg
 input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:#fff}
 input[type=range]:focus-visible{outline:2px solid #fff;outline-offset:4px;border-radius:6px}
 .cal{display:grid;gap:10px;margin-top:14px}
+.tstrow{display:grid;grid-template-columns:92px 1fr 78px;align-items:center;gap:12px;font-size:14px;color:rgba(255,255,255,.7);margin-top:10px}
+.tstrow code{font-family:ui-monospace,Menlo,monospace;font-size:13px;color:#fff;text-align:right}
+.btn.on{background:#ff2d78;border-color:#ff2d78}
 .cal div{display:grid;grid-template-columns:1fr 90px auto;align-items:center;gap:12px;font-size:14.5px;color:rgba(255,255,255,.85)}
 .saverow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
 .saverow .btns{display:flex;flex-wrap:wrap;gap:8px}
@@ -201,6 +204,18 @@ input[type=range]:focus-visible{outline:2px solid #fff;outline-offset:4px;border
 </div>
 
 <div class="card">
+<h2 data-t="sec_test"></h2>
+<p class="note" data-t="test_txt"></p>
+<div class="tstrow"><span data-t="lv_thr"></span><input type="range" id="tg" min="-100" max="100" value="0"><code id="vtg">0 %</code></div>
+<div class="btns">
+<button class="btn" type="button" id="tEng" data-t="t_eng"></button>
+<button class="btn" type="button" id="tHorn" data-t="t_horn"></button>
+<button class="btn" type="button" id="tZero" data-t="t_zero"></button>
+<button class="btn" type="button" id="tEnd" data-t="t_end"></button>
+</div>
+</div>
+
+<div class="card">
 <h2 data-t="sec_vol"></h2>
 <div class="sliders" id="grpVol"></div>
 <h2 data-t="sec_eng"></h2>
@@ -265,6 +280,7 @@ de: {
  m_lost: 'Verbindung getrennt.', m_saved: 'Im Modul gespeichert.', m_defaults: 'Werkseinstellungen geladen. Zum Übernehmen speichern.',
  m_reloaded: 'Gespeicherte Werte neu geladen.', m_calerr: 'Gas-Ausschlag außerhalb des gültigen Bereichs (%s µs). Knüppel ganz durchziehen und nochmal versuchen.',
  m_busy: 'Der Anschluss ist belegt. Ist noch ein anderes Programm (z.B. Arduino, PlatformIO oder ein zweiter Tab) verbunden?',
+ sec_test: 'Test ohne Empfänger', test_txt: 'Für die Werkbank: Gas, Motor und Hupe von hier aus steuern, der Empfänger muss nicht angesteckt sein. Der Test endet von selbst, sobald die Verbindung getrennt wird.', t_eng: 'Motor an / aus', t_horn: 'Hupe (halten)', t_zero: 'Gas 0', t_end: 'Test beenden',
  sec_live: 'Live vom Empfänger', lv_thr: 'Gas', lv_fn: 'Funktion', lv_gas: 'Gas %', lv_rpm: 'Drehzahl', lv_eng: 'Motor:', run1: 'läuft', run0: 'aus',
  sec_vol: 'Lautstärke', sec_eng: 'Motor',
  k_master: 'Gesamt', k_master_h: 'über 100 % kann es verzerren',
@@ -278,6 +294,7 @@ de: {
  sec_fw: 'Firmware aktualisieren', fw_txt: 'Spielt die neueste Firmware direkt von hier auf das Modul. Klappt auch, wenn das Modul noch eine alte Firmware hat oder sich oben nicht verbinden lässt.',
  fw_srv: 'Neueste Version:', fw_dev: 'Im Modul:', fw_unknown: 'unbekannt',
  fw_upd: 'Update', fw_upd_h: 'deine Einstellungen bleiben erhalten (empfohlen)',
+ fw_needfull: 'Auf diesem ESP32 läuft noch keine PB600-Firmware. Unten „Komplett neu“ ist gewählt: jetzt Firmware aufspielen.',
  fw_full: 'Komplett neu', fw_full_h: 'löscht alle Einstellungen, für ein leeres oder defektes Modul',
  fw_go: 'Firmware aufspielen', fw_confirm: 'Firmware %s jetzt aufspielen? Das Modul während des Vorgangs nicht abstecken.',
  fw_unsaved: 'Es gibt nicht gespeicherte Änderungen. Diese gehen beim Aufspielen verloren. Weiter?',
@@ -308,6 +325,7 @@ en: {
  m_lost: 'Disconnected.', m_saved: 'Saved to the module.', m_defaults: 'Factory settings loaded. Save to keep them.',
  m_reloaded: 'Saved values reloaded.', m_calerr: 'Throttle position out of range (%s µs). Push the stick all the way and try again.',
  m_busy: 'The port is busy. Is another program (e.g. Arduino, PlatformIO or a second tab) connected?',
+ sec_test: 'Test without receiver', test_txt: 'For the workbench: control throttle, engine and horn from here, no receiver needed. The test ends by itself when you disconnect.', t_eng: 'Engine on / off', t_horn: 'Horn (hold)', t_zero: 'Throttle 0', t_end: 'End test',
  sec_live: 'Live from the receiver', lv_thr: 'Throttle', lv_fn: 'Function', lv_gas: 'Throttle %', lv_rpm: 'Engine rpm', lv_eng: 'Engine:', run1: 'running', run0: 'off',
  sec_vol: 'Volume', sec_eng: 'Engine',
  k_master: 'Master', k_master_h: 'above 100 % may distort',
@@ -321,6 +339,7 @@ en: {
  sec_fw: 'Update firmware', fw_txt: 'Installs the latest firmware on the module right from here. Also works if the module still runs an old firmware or will not connect above.',
  fw_srv: 'Latest version:', fw_dev: 'On the module:', fw_unknown: 'unknown',
  fw_upd: 'Update', fw_upd_h: 'keeps your settings (recommended)',
+ fw_needfull: 'This ESP32 has no PB600 firmware yet. “Full install” is selected below: install the firmware now.',
  fw_full: 'Full install', fw_full_h: 'erases all settings, for a blank or broken module',
  fw_go: 'Install firmware', fw_confirm: 'Install firmware %s now? Do not unplug the module during the process.',
  fw_unsaved: 'There are unsaved changes. They will be lost when installing. Continue?',
@@ -403,6 +422,7 @@ var logLines = [];
 function logAdd(s) { logLines.push(new Date().toTimeString().slice(0, 8) + ' ' + s); if (logLines.length > 400) logLines.shift(); var el = $('log'); if ($('diag').open) { el.textContent = logLines.join('\n'); el.scrollTop = el.scrollHeight; } }
 function onLine(line) {
   line = line.replace(/\r/g, ''); if (line.indexOf('PB:LIVE ') < 0) logAdd('< ' + line);
+  if (line.indexOf('No bootable app') >= 0 || line.indexOf('at_customize') >= 0) { var fr = document.querySelector('input[name=fwm][value=full]'); if (fr && !fr.checked) { fr.checked = true; fwMsg(t('fw_needfull'), true); msg(t('fw_needfull'), true); } }
   var i = line.indexOf('PB:'); if (i < 0) return; line = line.slice(i + 3).trim();
   var sp = line.indexOf(' '), cmd = sp < 0 ? line : line.slice(0, sp), rest = sp < 0 ? '' : line.slice(sp + 1);
   if (cmd === 'READY') { if (gotCfg) { restarted = true; failSave(); } send('?'); }
@@ -486,6 +506,8 @@ async function waitCfg(sec) {
 
 async function disconnect(silent) {
   keepReading = false;
+  try { if (writer && TS) await send('T0'); } catch (e) {}
+  tstop(true);
   try { if (writer) { await send('L0'); writer.releaseLock(); } } catch (e) {}
   writer = null;
   try { if (reader) await reader.cancel(); } catch (e) {}
@@ -520,6 +542,21 @@ $('btnCalF').addEventListener('click', function () { send('C F'); setDirty(true)
 $('btnCalR').addEventListener('click', function () { send('C R'); setDirty(true); msg(''); });
 if (hasSerial) navigator.serial.addEventListener('disconnect', function (e) { if (!flashing && port && e.target === port) { disconnect(true); msg(t('m_lost'), true); } });
 window.addEventListener('beforeunload', function (e) { if (flashing || (port && dirty)) { e.preventDefault(); e.returnValue = ''; } });
+
+// ---- Test ohne Empfänger ----
+var TS = null, tThr = 1500, tFn = 1500, tFnT = null;
+function tsend() { if (writer) send('T ' + tThr + ' ' + tFn); }
+function tstart() { if (!TS) TS = setInterval(tsend, 400); tsend(); }
+function tstop(quiet) { clearInterval(TS); TS = null; clearTimeout(tFnT); tThr = tFn = 1500; $('tg').value = 0; $('vtg').textContent = '0 %'; $('tHorn').classList.remove('on'); if (!quiet && writer) send('T0'); }
+function tus(v) { var f = cfg.fwd ? cfg.fwd[0] : 2000, r = cfg.rev ? cfg.rev[0] : 1000; return Math.round(v >= 0 ? 1500 + v / 100 * (f - 1500) : 1500 + (-v) / 100 * (r - 1500)); }
+$('tg').addEventListener('input', function () { var v = +$('tg').value; $('vtg').textContent = v + ' %'; tThr = tus(v); tstart(); });
+$('tZero').addEventListener('click', function () { $('tg').value = 0; $('vtg').textContent = '0 %'; tThr = 1500; tstart(); });
+$('tEng').addEventListener('click', function () { clearTimeout(tFnT); tFn = 1000; tstart(); tFnT = setTimeout(function () { tFn = 1500; tsend(); }, 1300); });
+$('tEnd').addEventListener('click', function () { tstop(); });
+(function () { var hb = $('tHorn');
+  function hon(e) { e.preventDefault(); clearTimeout(tFnT); tFn = 2000; hb.classList.add('on'); tstart(); }
+  function hoff() { if (tFn === 2000) { tFn = 1500; hb.classList.remove('on'); tsend(); } }
+  hb.addEventListener('pointerdown', hon); hb.addEventListener('pointerup', hoff); hb.addEventListener('pointerleave', hoff); hb.addEventListener('pointercancel', hoff); })();
 status('off'); setDirty(false);
 
 // ---- Firmware aufspielen (esptool-js, nur bei Bedarf geladen) ----

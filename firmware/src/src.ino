@@ -441,6 +441,10 @@ volatile uint8_t dacOffset = 0;
 #ifdef PB600_CONFIG
 // PB600: Signal-Ton (Rückfahrpieper) als Rückmeldung, z.B. WLAN an/aus
 volatile bool pbBeep = false;
+// PB600: Testmodus ohne Empfänger (Gas und FN kommen von der Einstellseite)
+volatile bool pbTest = false;
+volatile uint16_t pbTestThr = 1500, pbTestFn = 1500;
+volatile uint16_t pbRxCount = 0; // gültige Gas-Pulse vom Empfänger (zum Erkennen "kein Empfänger")
 // PB600: weiches Begrenzen statt hartem Abschneiden, damit "Gesamt" über 100 % lauter wird ohne zu kratzen
 int8_t pbSoft[1024];
 struct PbSoftInit
@@ -2395,6 +2399,10 @@ void readPwmSignals()
           if (width > 0)
           {
             pwmBuf[i + 1] = width;
+#ifdef PB600_CONFIG
+            if (i + 1 == THROTTLE && pbRxCount < 60000)
+              pbRxCount++;
+#endif
           }
           vRingbufferReturnItem(pwmRingbuf[i], (void *)items);
         }
@@ -2415,6 +2423,13 @@ void readPwmSignals()
       }
 #endif
     }
+#ifdef PB600_CONFIG
+    if (pbTest)
+    { // Testmodus: Empfänger durch die Werte der Einstellseite ersetzen
+      pulseWidthRaw[THROTTLE] = pbTestThr;
+      pulseWidthRaw[HORN] = pbTestFn;
+    }
+#endif
 
     // Normalize, auto zero and reverse channels
     processRawChannels();

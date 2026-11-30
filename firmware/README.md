@@ -4,7 +4,9 @@ Firmware for the PB600 Sound Carrier: an adapted copy of
 [Rc_Engine_Sound_ESP32](https://github.com/TheDIYGuy999/Rc_Engine_Sound_ESP32) by TheDIYGuy999
 (version 9.15.0-b8, October 2026) for the 4x3D Xbox receiver in PWM mode.
 
-Current version: **1.9** (shown on the setup page and in the serial log as `PB:READY 1.9`).
+Current version: **2.0** (shown on the setup page and in the serial log as `PB:READY 2.0`).
+
+New in 2.0: test mode without a receiver (throttle, engine on / off and horn from the setup page or the Wi-Fi page, serial command `T <throttle µs> <fn µs>`, `T0` = off, ends by itself after 3 s without a command). Without a receiver signal the Wi-Fi switches on by itself 8 s after power-up.
 
 New in 1.9: the engine no longer starts by giving throttle, only with LB + left stick down (1 s), so you can drive silently. New factory settings (master 130 %, idle 110 %, full throttle 150 %, start 130 %, shutdown 120 %, horn 90 %, reversing beep 130 %, max rpm 140 %, rev up 3, rev down 3).
 
@@ -14,15 +16,15 @@ New in 1.8: Wi-Fi settings page switched on by sounding the horn 5 times, master
 
 | File | Address | Use |
 |---|---|---|
-| `bin/PB600-Sound-1.9-full.bin` | `0x0` | new or empty ESP32; erases all settings |
-| `bin/PB600-Sound-1.9-app.bin` | `0x10000` | update; settings are kept |
+| `bin/PB600-Sound-2.0-full.bin` | `0x0` | new or empty ESP32; erases all settings |
+| `bin/PB600-Sound-2.0-app.bin` | `0x10000` | update; settings are kept |
 
 Easiest: the [setup page](https://oe2atn.github.io/PB600-sound/web-setup/?lang=en) installs them with one click.
 With esptool:
 
 ```bash
-esptool.py --chip esp32 --baud 460800 write_flash 0x0 bin/PB600-Sound-1.9-full.bin
-esptool.py --chip esp32 --baud 460800 write_flash 0x10000 bin/PB600-Sound-1.9-app.bin
+esptool.py --chip esp32 --baud 460800 write_flash 0x0 bin/PB600-Sound-2.0-full.bin
+esptool.py --chip esp32 --baud 460800 write_flash 0x10000 bin/PB600-Sound-2.0-app.bin
 ```
 
 ## Building
