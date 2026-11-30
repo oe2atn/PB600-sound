@@ -13,6 +13,8 @@ Alles ist kostenlos für alle, die die Platine selbst bauen wollen: Platinendate
 <p align="center"><img src="docs/img/PB600-Sound-DE.png" alt="PB600 Sound" width="100%"></p>
 
 > [!CAUTION]
+> **AKKUKABEL NUR AN J5 STECKEN!** Strom (J5) und Lautsprecher (J6) haben denselben JST-PH-Stecker. Hängt der Akku an J6, ist der Verstärker sofort zerstört. Kabel beschriften.
+>
 > **POLARITÄT AM STROMSTECKER (J5) PRÜFEN!** Fertige JST-PH-Kabel haben oft **Rot und Schwarz vertauscht**.
 > Rot muss auf **+**, Schwarz auf **−** der Platine (Beschriftung neben J5). Vor dem Einstecken messen und bei Bedarf die Kontakte im Stecker tauschen.
 > Beim ersten Modul ist genau so ein Kabel in Rauch aufgegangen.
@@ -43,7 +45,7 @@ Alles ist kostenlos für alle, die die Platine selbst bauen wollen: Platinendate
 1. Platine bei JLCPCB mit den Dateien aus [`hardware/production/`](hardware/production) bestellen. **Drehung der Bauteile in der 3D-Vorschau prüfen.**
 2. Gehäuse aus [`enclosure/`](enclosure) drucken.
 3. ESP32 auf der **[Setup-Seite](https://oe2atn.github.io/PB600-sound/web-setup/)** flashen (Chrome / Edge, „Komplett neu“).
-4. Verkabeln: J5 Strom (**Polarität!**), J6 Lautsprecher, J3 ← Empfänger CH7, J4 ← Empfänger CH13.
+4. Verkabeln: J5 Strom (**Akku nur an J5, Polarität!**), J6 Lautsprecher, J3 ← Empfänger CH7, J4 ← Empfänger CH13.
 5. CH7 und CH13 im 4x3D-Empfänger einstellen.
 6. LiPo ab → USB → auf der Setup-Seite verbinden → LiPo an → Menu drücken → Gas kalibrieren → Lautstärken → speichern.
 

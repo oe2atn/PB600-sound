@@ -7,6 +7,8 @@ This guide walks you through building the engine sound module for the 1:7 RC Pis
 <p align="center"><img src="img/PB600-Sound-EN.png" alt="PB600 Sound" width="100%"></p>
 
 > [!CAUTION]
+> **PLUG THE BATTERY LEAD INTO J5 ONLY!** Power (J5) and speaker (J6) use the same JST-PH plug. If the battery goes to J6, the amplifier is destroyed at once. Label the leads.
+>
 > **CHECK THE POLARITY OF THE POWER INPUT!**
 > Ready-made JST-PH cables often have **red and black swapped**. On the first module exactly such a cable went up in smoke.
 > Before plugging in for the first time, measure with a multimeter: **red must go to + and black to − on the board** (marking next to J5).
@@ -134,6 +136,8 @@ esptool.py --chip esp32 --baud 460800 write_flash 0x10000 firmware/bin/PB600-Sou
 | J4 FN | servo 3 pin | signal from the receiver, **channel 13** (sound horn / engine) |
 
 > [!CAUTION]
+> **Battery lead into J5 only, never J6!** Both sockets take the same plug; battery on J6 destroys the amplifier.
+>
 > **Measure the polarity of J5 before plugging in for the first time.** Red = +, black = −. If the colours are swapped, swap the contacts in the plug.
 
 Notes:
@@ -261,7 +265,7 @@ When RT or LT is released, the rpm drops back to idle quickly and the beep stops
 | Too quiet outdoors | master up to 300 % (soft limited from firmware 1.8). A larger, efficient speaker in a small closed box helps most. |
 | Wi-Fi does not switch on | Menu pressed? The horn must come 5 times within 6 s; release the stick fully between pushes. |
 | Ticking in time with the ESP LED | only with very old firmware; install the current firmware. |
-| Cable or plug gets hot / smokes | **unplug at once.** Check the polarity at J5 (see above). |
+| Cable or plug gets hot / smokes | **unplug at once.** Is the battery lead on J5 (not J6)? Check the polarity at J5 (see above). |
 
 ## 10. Building the firmware yourself
 

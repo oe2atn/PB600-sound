@@ -13,6 +13,8 @@ Everything is free for anyone who wants to build the board themselves: PCB data 
 <p align="center"><img src="docs/img/PB600-Sound-EN.png" alt="PB600 Sound" width="100%"></p>
 
 > [!CAUTION]
+> **PLUG THE BATTERY LEAD INTO J5 ONLY!** Power (J5) and speaker (J6) use the same JST-PH plug. If the battery goes to J6, the amplifier is destroyed at once. Label the leads.
+>
 > **Check the polarity of the power plug (J5)!** Ready-made JST-PH leads often have **red and black swapped**.
 > Red must go to **+**, black to **−** as marked on the board. Measure before plugging in and swap the contacts in the plug if needed.
 > On the first module a lead with swapped colours went up in smoke.
@@ -43,7 +45,7 @@ Everything is free for anyone who wants to build the board themselves: PCB data 
 1. Order the board from JLCPCB with the files in [`hardware/production/`](hardware/production). **Check part rotations in the 3D preview.**
 2. Print the enclosure from [`enclosure/`](enclosure).
 3. Flash the ESP32 on the **[setup page](https://oe2atn.github.io/PB600-sound/web-setup/?lang=en)** (Chrome / Edge, "Full install").
-4. Wire it: J5 power (**mind the polarity!**), J6 speaker, J3 ← receiver CH7, J4 ← receiver CH13.
+4. Wire it: J5 power (**battery to J5 only, mind the polarity!**), J6 speaker, J3 ← receiver CH7, J4 ← receiver CH13.
 5. Set up CH7 and CH13 in the 4x3D receiver.
 6. LiPo off → USB → connect on the setup page → LiPo on → press Menu → calibrate throttle → set volumes → save.
 

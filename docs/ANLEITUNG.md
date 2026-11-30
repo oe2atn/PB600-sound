@@ -7,6 +7,8 @@ Diese Anleitung führt Schritt für Schritt durch den Nachbau des Soundmoduls f�
 <p align="center"><img src="img/PB600-Sound-DE.png" alt="PB600 Sound" width="100%"></p>
 
 > [!CAUTION]
+> **AKKUKABEL NUR AN J5 STECKEN!** Strom (J5) und Lautsprecher (J6) haben denselben JST-PH-Stecker. Hängt der Akku an J6, ist der Verstärker sofort zerstört. Kabel beschriften.
+>
 > **POLARITÄT AM STROMEINGANG PRÜFEN!**
 > Fertige JST-PH-Kabel haben oft **Rot und Schwarz vertauscht**. Beim ersten Modul ist genau so ein Kabel in Rauch aufgegangen.
 > Vor dem ersten Einstecken mit dem Multimeter messen: **Rot muss auf + und Schwarz auf − der Platine** (Beschriftung neben J5).
@@ -134,6 +136,8 @@ esptool.py --chip esp32 --baud 460800 write_flash 0x10000 firmware/bin/PB600-Sou
 | J4 FN | Servo 3-polig | Signal vom Empfänger, **Kanal 13** (Sound Hupe / Motor) |
 
 > [!CAUTION]
+> **Akkukabel nur an J5 stecken, nie an J6!** Beide Buchsen haben denselben Stecker; Akku an J6 zerstört den Verstärker.
+>
 > **Vor dem ersten Einstecken die Polarität von J5 messen.** Rot = +, Schwarz = −. Bei vertauschten Farben die Kontakte im Stecker tauschen.
 
 Hinweise:
@@ -261,7 +265,7 @@ Beim Loslassen von RT oder LT fällt die Drehzahl schnell auf Leerlauf zurück, 
 | Zu leise im Freien | „Gesamt“ bis 300 % möglich (ab Firmware 1.8 weich begrenzt). Größerer, wirkungsvoller Lautsprecher in einem kleinen geschlossenen Gehäuse bringt am meisten. |
 | WLAN geht nicht an | Menu gedrückt? Hupe muss 5× innerhalb von 6 s kommen; zwischen den Stößen den Stick ganz loslassen. |
 | Ticken im Takt der ESP-LED | Nur bei sehr alter Firmware; aktuelle Firmware aufspielen. |
-| Kabel oder Stecker wird heiß / raucht | **Sofort abstecken.** Polarität an J5 prüfen (siehe oben). |
+| Kabel oder Stecker wird heiß / raucht | **Sofort abstecken.** Steckt das Akkukabel an J5 (nicht J6)? Polarität an J5 prüfen (siehe oben). |
 
 ## 10. Firmware selbst bauen
 

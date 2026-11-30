@@ -31,6 +31,8 @@ Plug-on board for an ESP32 DevKit (30 pin), 28.5 × 52 mm, 2 layers. All parts s
 | J1, J2 | ESP32 | female header 1 × 15, 2.54 mm | ESP32 DevKit 30 pin |
 
 > [!CAUTION]
+> **Battery lead into J5 only!** J5 (power) and J6 (speaker) use the same JST-PH plug; battery on J6 destroys the amplifier.
+>
 > **J5 polarity:** pin 1 is +, pin 2 is −, marked + and − on the board. Ready-made JST-PH leads often have red and black the other way round. Measure before plugging in and swap the contacts in the plug if needed.
 
 ## Ordering

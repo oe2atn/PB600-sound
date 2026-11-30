@@ -26,4 +26,4 @@ Apache License 2.0, see `web-setup/esptool-LICENSE`.
 ## No warranty
 
 Everything is provided as is, without any warranty. Building and operating the module is at your own risk.
-Check the polarity of the power input before plugging in.
+Plug the battery lead into J5 only (never J6) and check the polarity of the power input before plugging in.
